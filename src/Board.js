@@ -8,11 +8,11 @@ export default class Board extends React.Component {
   constructor(props) {
     super(props);
     const clients = this.getClients();
-    this.state = {
+       this.state = {
       clients: {
-        backlog: clients.filter(client => !client.status || client.status === 'backlog'),
-        inProgress: clients.filter(client => client.status && client.status === 'in-progress'),
-        complete: clients.filter(client => client.status && client.status === 'complete'),
+        backlog: clients.map(client => ({ ...client, status: 'backlog' })),
+        inProgress: [],
+        complete: [],
       }
     }
     this.swimlanes = {
@@ -20,6 +20,28 @@ export default class Board extends React.Component {
       inProgress: React.createRef(),
       complete: React.createRef(),
     }
+  }
+      componentDidMount() {
+    this.drake = Dragula([
+      this.swimlanes.backlog.current,
+      this.swimlanes.inProgress.current,
+      this.swimlanes.complete.current,
+    ]);
+
+    this.drake.on('drop', (card, column) => {
+      let color = 'Card-grey';
+      if (column === this.swimlanes.inProgress.current) {
+        color = 'Card-blue';
+      } else if (column === this.swimlanes.complete.current) {
+        color = 'Card-green';
+      }
+      card.classList.remove('Card-grey', 'Card-blue', 'Card-green');
+      card.classList.add(color);
+    });
+  }
+
+  componentWillUnmount() {
+    this.drake.destroy();
   }
   getClients() {
     return [
